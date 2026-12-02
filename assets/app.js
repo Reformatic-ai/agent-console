@@ -289,6 +289,30 @@
     '</div>';
   }
 
+  /* Bot vs holding SPY over the same dates (Peter, 2026-11-29), from the bot's benchmark region. */
+  function benchmarkRow(agent, d) {
+    var b;
+    try { b = AC.parseBenchmark((regions(agent.id) || {}).benchmark); } catch (e) { b = null; }
+    if (!b) {
+      return d && d.ok
+        ? '<div class="netpnl muted">The S&amp;P 500 comparison shows here once this dashboard publishes it.</div>'
+        : '';
+    }
+    var tone = function (x) { return x > 0 ? 'win' : x < 0 ? 'loss' : 'flat'; };
+    var pct = function (x) { return (x > 0 ? '+' : '') + x.toFixed(2) + '%'; };
+    var ref = b.role === 'reference';
+    var title = (b.basis === 'after_cost' ? 'After trading costs. ' : '') +
+      'Bot and SPY from ' + b.since + ' to ' + b.until + '.' +
+      (ref ? ' Reference only: this bot cannot buy the S&P 500.' : '') +
+      (b.currency !== 'USD' ? ' Bot return in ' + b.currency + ', SPY in USD.' : '');
+    return '<div class="netpnl" title="' + esc(title) + '">' +
+      '<span>Return <b class="' + tone(b.bot) + '">' + esc(pct(b.bot)) + '</b></span>' +
+      '<span>' + (ref ? 'S&amp;P (ref)' : 'S&amp;P') + ' <b>' + esc(pct(b.spy)) + '</b></span>' +
+      '<span>Diff <b class="' + tone(b.excess) + '">' + esc((b.excess > 0 ? '+' : '') + b.excess.toFixed(2)) + ' pts</b></span>' +
+      '<span>Max DD <b>' + esc(b.maxDd.toFixed(2)) + '%</b></span>' +
+    '</div>';
+  }
+
   function kpiCell(k) {
     var short = String(k.value || '').replace(/\s*\([^)]*\)\s*$/, '');
     return '<div class="kpi"><div class="v ' + k.tone + '" title="' + esc(k.value) + '">' +
@@ -351,6 +375,7 @@
         '</div></div>' +
         '<div class="kpis">' + kpiHtml + '</div>' +
         netPnlRow(a, d) +
+        benchmarkRow(a, d) +
         '<div class="card-foot"><span class="lead">Last</span><span class="body">' + footText + '</span></div>' +
       '</article>';
     }).join('');

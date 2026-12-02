@@ -141,6 +141,31 @@
     return ok ? out : null;
   };
 
+  /* ---- bot vs S&P 500 ----------------------------------------------------
+   * Contract (2026-12-02), same rules as net_pnl: root <div class="benchmark">
+   * with data-bot-return-pct, data-spy-return-pct, data-excess-pct and
+   * data-max-drawdown-pct (plain numbers), data-since / data-until (the same
+   * window for bot and SPY), data-basis, data-role ("benchmark", or "reference"
+   * for bots that cannot buy SPY) and data-currency. Null when missing or any
+   * number does not parse.
+   */
+  AC.parseBenchmark = function (html) {
+    if (!html) return null;
+    var el = docFrom(html).querySelector('.benchmark');
+    if (!el) return null;
+    var attr = function (k) { return el.getAttribute('data-' + k) || ''; };
+    var out = { since: attr('since'), until: attr('until'), basis: attr('basis'),
+      role: attr('role') === 'reference' ? 'reference' : 'benchmark', currency: attr('currency') || 'USD' };
+    var keys = { bot: 'bot-return-pct', spy: 'spy-return-pct', excess: 'excess-pct', maxDd: 'max-drawdown-pct' };
+    var ok = Object.keys(keys).every(function (k) {
+      var raw = attr(keys[k]);
+      var x = raw === '' ? NaN : Number(raw);
+      out[k] = x;
+      return isFinite(x);
+    });
+    return ok ? out : null;
+  };
+
   /* ---- decisions --------------------------------------------------------
    * repete / repete1 : <table id=dtable>, reasoning in td.reason
    * repete3          : <table id="dtable">, reasoning in td.reason
