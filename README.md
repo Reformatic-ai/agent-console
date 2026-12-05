@@ -37,6 +37,32 @@ The dashboards moved with their repositories to the Reformatic-ai organization o
 now points at `reformatic-ai.github.io`. Display names follow Peter's: Swing (Repete),
 Crypto (Repete1), Currency (Repete2), Analyst (Repete3).
 
+## Bot vs S&P 500 (2026-12-02)
+
+Under Gross, Costs and Net each fleet card shows the bot's return, SPY's return over
+the same dates, the difference in percentage points and the bot's max drawdown, read
+from a `benchmark` region in its `dashboard_data.json`. It is a contract too:
+
+```html
+<div class="benchmark" data-bot-return-pct="-0.77" data-spy-return-pct="4.10"
+     data-excess-pct="-4.87" data-max-drawdown-pct="1.83"
+     data-since="2026-08-17T19:06:00Z" data-until="2026-12-01T21:00:00Z"
+     data-basis="after_cost" data-role="benchmark" data-currency="USD">…</div>
+```
+
+- Numbers are plain percentages (2 decimals, no commas); max drawdown is the
+  largest fall from a peak, as a positive number.
+- Bot and SPY use the same `since` and `until`. SPY closes come a day late, so
+  `until` is the bot's last equity point on or before SPY's last close.
+- `basis="after_cost"`: bot equity minus the simulated trading costs charged up to
+  each point (owner decision, 2026-10-28). SPY is dividend-adjusted.
+- `role="reference"` for Crypto and Currency: they can't buy the S&P, so SPY is
+  shown for reference, not as their benchmark. Currency's return is in CAD
+  (`data-currency="CAD"`), SPY's in USD.
+- The benchmark is measured and published only; it never feeds sizing or signals.
+
+A bot that doesn't publish the region yet gets a one-line note instead.
+
 ## How it works
 
 Every bot already publishes `dashboard_data.json` next to its dashboard:
